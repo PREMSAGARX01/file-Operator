@@ -1,0 +1,255 @@
+# ==========================================
+# PR 6 - File Operator
+# Personal Journal Manager
+# ==========================================
+
+from datetime import datetime
+import os
+
+
+class JournalManager:
+
+    def __init__(self):
+        self.filename = "journal.txt"
+
+    # ----------------------------------
+    # Demonstrate x mode
+    # ----------------------------------
+    def create_file(self):
+        try:
+            with open(self.filename, "x") as file:
+                file.write("Personal Journal Created\n")
+
+            print("Journal file created successfully!")
+
+        except FileExistsError:
+            print("Journal file already exists.")
+
+        except Exception as e:
+            print("Error:", e)
+
+    # ----------------------------------
+    # Demonstrate a mode
+    # ----------------------------------
+    def add_entry(self):
+
+        try:
+
+            entry = input("Enter your journal entry:\n")
+
+            timestamp = datetime.now().strftime(
+                "%Y-%m-%d %H:%M:%S"
+            )
+
+            with open(self.filename, "a") as file:
+
+                file.write(
+                    f"\n[{timestamp}]\n"
+                )
+
+                file.write(
+                    entry + "\n"
+                )
+
+            print("Entry added successfully!")
+
+        except PermissionError:
+            print(
+                "Permission denied while writing to file."
+            )
+
+        except Exception as e:
+            print("Error:", e)
+
+    # ----------------------------------
+    # Demonstrate r mode
+    # ----------------------------------
+    def view_entries(self):
+
+        try:
+
+            with open(self.filename, "r") as file:
+
+                content = file.read()
+
+                if content.strip():
+
+                    print("\nYour Journal Entries")
+                    print("-" * 40)
+
+                    print(content)
+
+                else:
+                    print("Journal is empty.")
+
+        except FileNotFoundError:
+
+            print(
+                "No journal entries found. "
+                "Start by adding a new entry!"
+            )
+
+        except PermissionError:
+
+            print(
+                "Permission denied while reading file."
+            )
+
+        except Exception as e:
+
+            print("Error:", e)
+
+    # ----------------------------------
+    # Search Entry
+    # ----------------------------------
+    def search_entry(self):
+
+        try:
+
+            keyword = input(
+                "Enter keyword or date to search: "
+            )
+
+            with open(self.filename, "r") as file:
+
+                lines = file.readlines()
+
+            found = False
+
+            print("\nMatching Entries")
+            print("-" * 40)
+
+            for line in lines:
+
+                if keyword.lower() in line.lower():
+
+                    print(line.strip())
+
+                    found = True
+
+            if not found:
+
+                print(
+                    "No matching entries found."
+                )
+
+        except FileNotFoundError:
+
+            print(
+                "The journal file does not exist."
+            )
+
+        except Exception as e:
+
+            print("Error:", e)
+
+    # ----------------------------------
+    # Demonstrate w mode
+    # ----------------------------------
+    def delete_entries(self):
+
+        try:
+
+            if not os.path.exists(
+                self.filename
+            ):
+
+                print(
+                    "No journal entries to delete."
+                )
+
+                return
+
+            confirm = input(
+                "Are you sure you want "
+                "to delete all entries? "
+                "(yes/no): "
+            )
+
+            if confirm.lower() == "yes":
+
+                with open(
+                    self.filename,
+                    "w"
+                ) as file:
+
+                    file.write("")
+
+                print(
+                    "All journal entries "
+                    "have been deleted."
+                )
+
+            else:
+
+                print(
+                    "Deletion cancelled."
+                )
+
+        except PermissionError:
+
+            print(
+                "Permission denied."
+            )
+
+        except Exception as e:
+
+            print("Error:", e)
+
+
+# ==========================================
+# Main Program
+# ==========================================
+
+journal = JournalManager()
+
+journal.create_file()
+
+while True:
+
+    print("\n")
+    print("=" * 40)
+    print("PERSONAL JOURNAL MANAGER")
+    print("=" * 40)
+
+    print("1. Add New Entry")
+    print("2. View All Entries")
+    print("3. Search for an Entry")
+    print("4. Delete All Entries")
+    print("5. Exit")
+
+    choice = input(
+        "Enter your choice: "
+    )
+
+    if choice == "1":
+
+        journal.add_entry()
+
+    elif choice == "2":
+
+        journal.view_entries()
+
+    elif choice == "3":
+
+        journal.search_entry()
+
+    elif choice == "4":
+
+        journal.delete_entries()
+
+    elif choice == "5":
+
+        print(
+            "Thank you for using "
+            "Personal Journal Manager."
+        )
+
+        break
+
+    else:
+
+        print(
+            "Invalid option. "
+            "Please select a valid choice."
+        )
